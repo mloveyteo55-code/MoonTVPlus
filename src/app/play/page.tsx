@@ -5841,7 +5841,8 @@ function PlayPageClient() {
         const parsed = JSON.parse(cached) as SearchCachePayload;
         if (
           (parsed?.status === 'complete' || parsed?.status === 'partial') &&
-          Array.isArray(parsed.results)
+          Array.isArray(parsed.results) &&
+          parsed.results.length > 0
         ) {
           return parsed;
         }
