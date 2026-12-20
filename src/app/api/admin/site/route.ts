@@ -8,7 +8,7 @@ import {
   resolveAnimeScheduleDataSourceSetting,
 } from '@/lib/anime-schedule-source';
 import { getAuthInfoFromCookie } from '@/lib/auth';
-import { getConfig } from '@/lib/config';
+import { getConfig, setCachedConfig } from '@/lib/config';
 import { db } from '@/lib/db';
 import { normalizeApiBaseUrl } from '@/lib/url';
 
@@ -370,6 +370,8 @@ export async function POST(request: NextRequest) {
 
     // 写入数据库
     await db.saveAdminConfig(adminConfig);
+    // 刷新本 isolate 的内存配置缓存，保存后立即生效
+    setCachedConfig(adminConfig);
 
     return NextResponse.json(
       { ok: true },
