@@ -1243,7 +1243,7 @@ function DuanjuPlayClient() {
           continue;
         }
         try {
-          const info = await getVideoResolutionFromM3u8(url, 6000);
+          const info = await getVideoResolutionFromM3u8(url, 15000);
           setSrcInfo((p) => ({
             ...p,
             [keyOf(s)]: {

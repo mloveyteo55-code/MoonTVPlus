@@ -3321,7 +3321,7 @@ function PlayPageClient() {
     }
 
     try {
-      const info = await getVideoResolutionFromM3u8(episodeUrl, 6000);
+      const info = await getVideoResolutionFromM3u8(episodeUrl, 15000);
       setCurrentSourceVideoInfo(info);
     } catch (error) {
       console.error('获取视频信息失败:', error);
@@ -3355,7 +3355,7 @@ function PlayPageClient() {
       评分偏好: preferMode,
       原线路: sources[0]?.activeLine,
       线路解析超时ms: quickCurrentSourceLines ? 15000 : undefined,
-      媒体测速超时ms: 6000,
+      媒体测速超时ms: 15000,
       来源: sources.map((source) => ({
         source: source.source,
         id: source.id,
@@ -3733,7 +3733,7 @@ function PlayPageClient() {
         }
 
         testPhase = '媒体测速';
-        const mediaTimeoutMs = 6000;
+        const mediaTimeoutMs = 15000;
         const mediaStartedAt = performance.now();
         const mediaAddress = new URL(episodeUrl, window.location.origin);
         logLinePreference('媒体测速开始', {

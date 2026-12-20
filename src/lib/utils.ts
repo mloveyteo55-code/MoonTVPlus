@@ -711,7 +711,7 @@ export class SpeedTestError extends Error {
  */
 export async function getVideoResolutionFromM3u8(
   m3u8Url: string,
-  timeoutMs = 6000,
+  timeoutMs = 15000,
   signal?: AbortSignal
 ): Promise<{
   quality: string; // 如720p、1080p等

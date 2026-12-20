@@ -638,15 +638,18 @@ const EpisodeSelector: React.FC<EpisodeSelectorProps> = ({
     return true;
   });
 
-  // 读取测速超时设置，默认6秒
+  // 读取测速超时设置，默认15秒
+  // HLS 探测要依次拉主 m3u8 → 子 m3u8 → 首个 ts 分片，跨国/跨网源常超过 10s；
+  // 6s 会把能正常播放的源误判成「测速超时」。
   const [speedTestTimeout] = useState<number>(() => {
     if (typeof window !== 'undefined') {
       const saved = localStorage.getItem('speedTestTimeout');
       if (saved !== null) {
-        return Number(saved);
+        const n = Number(saved);
+        if (Number.isFinite(n) && n >= 4000) return n;
       }
     }
-    return 6000;
+    return 15000;
   });
 
   /** 桥接解析（含 Spider）的独立上限。 */
@@ -901,8 +904,13 @@ const EpisodeSelector: React.FC<EpisodeSelectorProps> = ({
       setVideoInfoMap((prev) => new Map(prev).set(sourceKey, emptyInfo));
       return;
     }
-    const episodeUrl =
-      episodes.length > 1 ? episodes[1] : episodes[0];
+    // 当前正在播放的源测当前集，其余源测第 1 集；
+    // 避免拿别的集（可能单集失效/被删）误判整张卡不可用。
+    const episodeIndex =
+      source.source === currentSource && source.id === currentId
+        ? Math.min(Math.max(value, 1), episodes.length) - 1
+        : 0;
+    const episodeUrl = episodes[episodeIndex] || episodes[0];
 
     const writeErrorInfo = (errorType: SpeedTestErrorType) => {
       const errorInfo: VideoInfo = {
@@ -952,7 +960,7 @@ const EpisodeSelector: React.FC<EpisodeSelectorProps> = ({
         return next;
       });
     }
-  }, [probeStream]);
+  }, [probeStream, currentSource, currentId, value]);
 
   /**
    * 一张卡的所有测速条目（同步）。
